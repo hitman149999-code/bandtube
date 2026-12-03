@@ -3,115 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyTube — свой видеохостинг</title>
+  <title>BandTube — общий видеохостинг</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Arial, sans-serif; }
-    body { background: #0f0f0f; color: #f1f1f1; }
+    :root {
+      --bg: #0b0c10; --surface: #14161f; --surface-2: #1c1f2b; --border: #282c3d;
+      --accent: #ff2e4c; --accent-2: #ff6b4a; --text: #f5f7fb; --muted: #9aa1b2;
+      --verified: #3ea6ff; --danger: #ff453a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top, #171a26 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
-
     .topbar {
-      position: sticky; top: 0; z-index: 10;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 20px; background: #181818; border-bottom: 1px solid #2a2a2a;
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 22px; background: rgba(20, 22, 31, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); flex-wrap: wrap;
     }
-    .logo { font-size: 20px; font-weight: 800; color: #ff3b30; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .search {
-      flex: 1; min-width: 180px; max-width: 460px; padding: 9px 14px; border-radius: 20px;
-      border: 1px solid #333; background: #121212; color: #fff; outline: none;
-    }
-    .search:focus { border-color: #ff3b30; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .btn {
-      padding: 9px 15px; border-radius: 18px; border: none;
-      background: #ff3b30; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn-outline { background: #272727; color: #f1f1f1; }
-    .btn-outline:hover { background: #333; }
-
-    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
-
-    .card { background: #181818; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.15s; border: 1px solid #222; }
-    .card:hover { transform: translateY(-3px); border-color: #383838; }
-    .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #262626; display: block; }
-    .card-body { padding: 12px; }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
-    .card-sub { font-size: 13px; color: #aaa; }
-
-    .back-btn { margin-bottom: 14px; }
-    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
-    .player-box video, .player-box iframe { width: 100%; height: 100%; border: none; }
-    .watch-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-    .watch-title { font-size: 22px; }
-    .watch-meta { display: flex; align-items: center; gap: 14px; margin: 10px 0; color: #aaa; font-size: 14px; flex-wrap: wrap; }
-    .channel-badge { background: #242424; padding: 6px 12px; border-radius: 20px; color: #fff; font-weight: 600; }
-    .watch-desc { background: #181818; padding: 14px; border-radius: 10px; color: #ddd; white-space: pre-wrap; margin-top: 8px; line-height: 1.45; }
-
-    .comments-section { margin-top: 24px; }
-    .comments-section h3 { margin-bottom: 12px; }
-    .comment-form { display: flex; gap: 8px; margin-bottom: 16px; }
-    .comment-form input {
-      flex: 1; padding: 10px 14px; border-radius: 10px;
-      border: 1px solid #333; background: #121212; color: #fff; outline: none;
-    }
+    .logo { font-size: 21px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .logo span:last-child { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .search { flex: 1; min-width: 180px; max-width: 480px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; }
+    .search:focus { border-color: var(--accent); }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 9px 16px; border-radius: 999px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255, 69, 58, 0.15); color: #ff7b72; border: 1px solid rgba(255, 69, 58, 0.35); padding: 6px 11px; font-size: 12px; }
+    .admin-pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(62, 166, 255, 0.15); color: var(--verified); border: 1px solid rgba(62, 166, 255, 0.35); }
+    .container { max-width: 1320px; margin: 24px auto; padding: 0 18px 50px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: var(--surface); border-radius: 16px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); transition: transform 0.18s; }
+    .card:hover { transform: translateY(-4px); }
+    .thumb-wrap { position: relative; aspect-ratio: 16 / 9; background: #101218; overflow: hidden; }
+    .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 14px; }
+    .card-title { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; line-height: 1.35; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+    .channel-inline { display: inline-flex; align-items: center; gap: 5px; color: #cfd5e3; font-weight: 500; }
+    .badge-check { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--verified); color: #0b0c10; font-size: 10px; font-weight: 900; }
+    .back-btn { margin-bottom: 16px; }
+    .player-shell { background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .player-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .player-box video, .player-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block; }
+    .watch-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+    .watch-title { font-size: 22px; font-weight: 800; }
+    .watch-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .watch-meta { display: flex; align-items: center; gap: 12px; margin: 12px 0; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+    .channel-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 6px 13px; border-radius: 999px; color: var(--text); font-weight: 600; }
+    .watch-desc { background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; border-radius: 14px; color: #d8dde8; white-space: pre-wrap; line-height: 1.5; }
+    .comments-section { margin-top: 26px; }
+    .comments-section h3 { margin-bottom: 12px; font-size: 18px; }
+    .comment-form { display: flex; gap: 10px; margin-bottom: 16px; }
+    .comment-form input { flex: 1; padding: 11px 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); outline: none; }
     .comments-list { display: flex; flex-direction: column; gap: 10px; }
-    .comment-item { background: #181818; padding: 10px 14px; border-radius: 10px; }
-    .comment-author { font-size: 13px; font-weight: bold; color: #ff6961; margin-bottom: 4px; }
-
-    .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-card {
-      width: 100%; max-width: 450px; background: #1e1e1e; padding: 20px;
-      border-radius: 14px; border: 1px solid #333;
-    }
-    .modal-card h2 { margin-bottom: 10px; }
-    .hint { font-size: 12px; color: #999; margin-top: 4px; line-height: 1.4; }
-    .modal-card label { display: block; font-size: 13px; color: #ccc; margin: 12px 0 4px; }
-    .modal-card input, .modal-card textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid #383838; background: #121212; color: #fff; outline: none;
-    }
+    .comment-item { background: var(--surface); border: 1px solid var(--border); padding: 12px 15px; border-radius: 12px; }
+    .comment-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .comment-author { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #ff8577; }
+    .comment-text { color: #e2e6f0; font-size: 14.5px; }
+    .modal { position: fixed; inset: 0; background: rgba(5, 6, 10, 0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-card { width: 100%; max-width: 460px; background: var(--surface); padding: 22px; border-radius: 18px; border: 1px solid var(--border); }
+    .modal-card h2 { margin-bottom: 8px; font-size: 20px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+    .modal-card label { display: block; font-size: 13px; color: #c7cde0; margin: 13px 0 5px; }
+    .modal-card input, .modal-card textarea { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-    .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #28a745; color: #fff;
-      padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 100;
-    }
+    .banned-box { max-width: 520px; margin: 40px auto; text-align: center; background: var(--surface); border: 1px solid rgba(255, 69, 58, 0.4); padding: 28px; border-radius: 18px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1f8b4c; color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 600; z-index: 100; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="logo" onclick="showHome()">▶ MyTube</div>
+    <div class="logo" onclick="showHome()">
+      <span class="logo-dot"></span>
+      <span>BandTube</span>
+    </div>
     <input type="text" id="searchInput" class="search" placeholder="Поиск видео или канала..." oninput="renderVideos()" />
     <div class="actions">
-      <button class="btn" onclick="openUploadModal()">+ Добавить видео</button>
-      <button class="btn btn-outline" id="channelBtn" onclick="openChannelModal()">Создать канал</button>
+      <span id="adminBadge" class="admin-pill hidden">АДМИН</span>
+      <button class="btn" onclick="openUploadModal()">+ Загрузить</button>
+      <button class="btn btn-outline" id="channelBtn" onclick="openChannelModal()">Мой канал</button>
     </div>
   </header>
 
   <main class="container">
+    <div id="bannedView" class="banned-box hidden">
+      <h2 style="color:#ff7b72; margin-bottom:10px;">Ваш канал заблокирован</h2>
+      <p style="color: var(--muted); margin-bottom: 16px;">Администратор ограничил доступ этого канала.</p>
+      <button class="btn btn-outline" onclick="openChannelModal()">Сменить канал</button>
+    </div>
+
     <div id="feedView" class="grid"></div>
 
     <div id="watchView" class="watch hidden">
-      <button class="btn btn-outline back-btn" onclick="showHome()">← Назад на главную</button>
-      <div id="playerBox" class="player-box"></div>
+      <button class="btn btn-outline back-btn" onclick="showHome()">← Назад к ленте</button>
+      <div class="player-shell"><div id="playerBox" class="player-box"></div></div>
       <div class="watch-header">
         <h1 id="watchTitle" class="watch-title"></h1>
-        <div style="display:flex; gap:8px;">
+        <div class="watch-btns">
           <button class="btn btn-outline" onclick="likeVideo()">👍 <span id="likeCount">0</span></button>
-          <button class="btn" onclick="shareVideo()">🔗 Поделиться ссылкой</button>
+          <button class="btn" onclick="shareVideo()">🔗 Поделиться</button>
+          <button class="btn btn-danger hidden" id="deleteVideoBtn" onclick="deleteCurrentVideo()">Удалить видео</button>
         </div>
       </div>
       <div class="watch-meta">
         <span id="watchChannel" class="channel-badge"></span>
         <span id="watchViews"></span>
+        <button class="btn btn-danger hidden" id="banAuthorBtn" onclick="banCurrentAuthor()">Забанить канал</button>
       </div>
       <div id="watchDesc" class="watch-desc"></div>
-
       <div class="comments-section">
         <h3>Комментарии</h3>
         <form class="comment-form" onsubmit="addComment(event)">
@@ -123,13 +119,14 @@
     </div>
   </main>
 
-  <!-- Модалка создания канала -->
   <div id="channelModal" class="modal hidden" onclick="closeOnBackdrop(event, 'channelModal')">
     <div class="modal-card">
-      <h2>Твой канал</h2>
+      <h2>Настройки канала</h2>
       <form onsubmit="saveChannel(event)">
         <label>Название канала *</label>
-        <input type="text" id="channelNameInput" placeholder="Например: Makar Games" required />
+        <input type="text" id="channelNameInput" placeholder="Название канала" required />
+        <label>Секретный код админа</label>
+        <input type="password" id="adminCodeInput" placeholder="Оставь пустым для обычного канала" />
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" onclick="closeModal('channelModal')">Отмена</button>
           <button type="submit" class="btn">Сохранить</button>
@@ -138,20 +135,19 @@
     </div>
   </div>
 
-  <!-- Модалка добавления видео -->
   <div id="uploadModal" class="modal hidden" onclick="closeOnBackdrop(event, 'uploadModal')">
     <div class="modal-card">
-      <h2>Добавить видео</h2>
+      <h2>Загрузить видео</h2>
       <form onsubmit="publishVideo(event)">
         <label>Название видео *</label>
-        <input type="text" id="videoTitleInput" placeholder="Мой новый ролик" required />
+        <input type="text" id="videoTitleInput" required />
         <label>Ссылка на видео *</label>
-        <input type="url" id="videoUrlInput" placeholder="https://..." required />
-        <p class="hint">Подходит: ссылка на Google Диск (доступ «Все, у кого есть ссылка»), прямая ссылка на .mp4 (например с catbox.moe) или ссылка с YouTube.</p>
-        <label>Ссылка на превью / картинку (необязательно)</label>
-        <input type="url" id="videoThumbInput" placeholder="https://..." />
+        <input type="url" id="videoUrlInput" required />
+        <p class="hint">Google Диск (доступ по ссылке), прямая ссылка на .mp4 или YouTube.</p>
+        <label>Ссылка на обложку (необязательно)</label>
+        <input type="url" id="videoThumbInput" />
         <label>Описание</label>
-        <textarea id="videoDescInput" rows="3" placeholder="О чём это видео..."></textarea>
+        <textarea id="videoDescInput" rows="3"></textarea>
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" onclick="closeModal('uploadModal')">Отмена</button>
           <button type="submit" class="btn">Опубликовать</button>
@@ -160,89 +156,143 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden">Ссылка скопирована!</div>
+  <div id="toast" class="toast hidden">Скопировано!</div>
 
   <script>
-    // Начальные демо-видео (можешь заменить на свои прямо в коде)
-    const DEFAULT_VIDEOS = [
-      {
-        id: 'demo1',
-        title: 'Добро пожаловать на наш видеохостинг!',
-        channel: 'Админ канала',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        thumb: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg',
-        desc: 'Нажми «Создать канал», затем «+ Добавить видео», чтобы выложить свой ролик!',
-        views: 12,
-        likes: 3,
-        comments: [{ author: 'Зритель', text: 'Крутой сайт!' }]
-      }
-    ];
+    // Вставь сюда ID с jsonblob.com (или оставь пустым — создастся новый общий ящик при первой публикации)
+    const BLOB_ID = '01a23be4-a054-76a3-b630-7521d9baef1d';
+    const ADMIN_SECRET = 'bandtube-admin';
+    const API_BASE = 'https://jsonblob.com/api/jsonBlob';
 
-    let videos = JSON.parse(localStorage.getItem('mytube_videos') || 'null') || DEFAULT_VIDEOS;
-    let myChannel = localStorage.getItem('mytube_channel_name') || '';
+    let activeBlobId = BLOB_ID || localStorage.getItem('bandtube_blob_id') || '';
+    let videos = [];
+    let bannedChannels = [];
+    let myChannel = localStorage.getItem('bandtube_channel_name') || '';
+    let isAdmin = localStorage.getItem('bandtube_is_admin') === 'true';
     let currentVideoId = null;
 
     init();
 
-    function init() {
-      updateChannelBtn();
+    async function init() {
+      await pullGlobalState();
+      syncUI();
       checkSharedUrl();
       renderVideos();
     }
 
-    function saveAll() {
-      localStorage.setItem('mytube_videos', JSON.stringify(videos));
+    async function pullGlobalState() {
+      if (!activeBlobId) {
+        videos = [];
+        bannedChannels = [];
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/${activeBlobId}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        videos = Array.isArray(data.videos) ? data.videos : [];
+        bannedChannels = Array.isArray(data.banned) ? data.banned : [];
+      } catch (e) {}
     }
 
-    function updateChannelBtn() {
-      document.getElementById('channelBtn').textContent = myChannel ? `Канал: ${myChannel}` : 'Создать канал';
+    async function pushGlobalState() {
+      const payload = JSON.stringify({ videos, banned: bannedChannels });
+      try {
+        if (!activeBlobId) {
+          const res = await fetch(API_BASE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: payload
+          });
+          const loc = res.headers.get('X-Jsonblob-Id') || res.headers.get('Location') || '';
+          const match = loc.match(/([a-zA-Z0-9-]+)$/);
+          if (match) {
+            activeBlobId = match[1];
+            localStorage.setItem('bandtube_blob_id', activeBlobId);
+          }
+          return;
+        }
+        await fetch(`${API_BASE}/${activeBlobId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: payload
+        });
+      } catch (e) {
+        showToast('Не удалось сохранить в общий список');
+      }
+    }
+
+    function isBanned(name) {
+      if (!name) return false;
+      return bannedChannels.includes(name.trim().toLowerCase());
+    }
+
+    function syncUI() {
+      document.getElementById('channelBtn').textContent = myChannel ? `${myChannel}${isAdmin ? ' ✔' : ''}` : 'Мой канал';
+      document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+      const userBanned = !isAdmin && isBanned(myChannel);
+      document.getElementById('bannedView').classList.toggle('hidden', !userBanned);
+      document.getElementById('feedView').classList.toggle('hidden', userBanned || currentVideoId !== null);
+    }
+
+    function checkBanBeforeAction() {
+      if (!isAdmin && isBanned(myChannel)) {
+        alert('Ваш канал заблокирован администратором.');
+        return true;
+      }
+      return false;
     }
 
     function openChannelModal() {
       document.getElementById('channelNameInput').value = myChannel;
+      document.getElementById('adminCodeInput').value = isAdmin ? ADMIN_SECRET : '';
       document.getElementById('channelModal').classList.remove('hidden');
     }
 
     function openUploadModal() {
+      if (checkBanBeforeAction()) return;
       if (!myChannel) {
-        alert('Сначала придумай название своего канала!');
+        alert('Сначала укажи название своего канала!');
         openChannelModal();
         return;
       }
       document.getElementById('uploadModal').classList.remove('hidden');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    function saveChannel(e) {
+    async function saveChannel(e) {
       e.preventDefault();
-      myChannel = document.getElementById('channelNameInput').value.trim();
-      localStorage.setItem('mytube_channel_name', myChannel);
-      updateChannelBtn();
+      const newName = document.getElementById('channelNameInput').value.trim();
+      const code = document.getElementById('adminCodeInput').value;
+      if (code && code !== ADMIN_SECRET) return alert('Неверный код админа.');
+      isAdmin = code === ADMIN_SECRET;
+      myChannel = newName;
+      localStorage.setItem('bandtube_channel_name', myChannel);
+      localStorage.setItem('bandtube_is_admin', String(isAdmin));
+      videos = videos.map(v => ({ ...v, verified: v.channel === myChannel ? isAdmin : Boolean(v.verified) }));
+      await pushGlobalState();
+      syncUI();
       closeModal('channelModal');
+      renderVideos();
     }
 
-    function publishVideo(e) {
+    async function publishVideo(e) {
       e.preventDefault();
+      if (checkBanBeforeAction()) return;
       const newVideo = {
         id: 'v_' + Date.now(),
         title: document.getElementById('videoTitleInput').value.trim(),
         channel: myChannel,
+        verified: isAdmin,
         url: document.getElementById('videoUrlInput').value.trim(),
         thumb: document.getElementById('videoThumbInput').value.trim(),
         desc: document.getElementById('videoDescInput').value.trim(),
-        views: 0,
-        likes: 0,
-        comments: []
+        views: 0, likes: 0, comments: []
       };
       videos.unshift(newVideo);
-      saveAll();
+      await pushGlobalState();
       e.target.reset();
       closeModal('uploadModal');
       renderVideos();
@@ -250,26 +300,31 @@
     }
 
     function renderVideos() {
+      if (!isAdmin && isBanned(myChannel)) { syncUI(); return; }
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const list = videos.filter(v =>
-        v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q)
-      );
+      const visible = videos.filter(v => {
+        if (!isAdmin && isBanned(v.channel)) return false;
+        return v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
+      });
       const feed = document.getElementById('feedView');
-      if (!list.length) {
-        feed.innerHTML = '<p style="color:#aaa;">Ничего не найдено.</p>';
+      if (!visible.length) {
+        feed.innerHTML = '<p style="color: var(--muted);">Общая лента пока пуста — добавь первый ролик!</p>';
         return;
       }
-      feed.innerHTML = list.map(v => {
-        const thumb = v.thumb || getAutoThumb(v.url) || 'https://placehold.co/640x360/222/fff?text=VIDEO';
+      feed.innerHTML = visible.map(v => {
+        const thumb = v.thumb || getAutoThumb(v.url) || 'https://placehold.co/640x360/14161f/f5f7fb?text=BandTube';
+        const checkHtml = v.verified ? '<span class="badge-check">✓</span>' : '';
         return `
           <div class="card" onclick="openVideo('${v.id}')">
-            <img class="thumb" src="${esc(thumb)}" alt="" onerror="this.src='https://placehold.co/640x360/222/fff?text=VIDEO'">
+            <div class="thumb-wrap"><img class="thumb" src="${esc(thumb)}" alt="" onerror="this.src='https://placehold.co/640x360/14161f/f5f7fb?text=BandTube'"></div>
             <div class="card-body">
               <div class="card-title">${esc(v.title)}</div>
-              <div class="card-sub">${esc(v.channel)} • ${v.views} просм.</div>
+              <div class="card-meta">
+                <span class="channel-inline">${esc(v.channel)}${checkHtml}</span>
+                <span>${v.views || 0} просм.</span>
+              </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -280,29 +335,31 @@
 
     function buildPlayer(url) {
       const yt = url.match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
-      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" allowfullscreen></iframe>`;
-
+      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
       const drive = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (drive) return `<iframe src="https://drive.google.com/file/d/${drive[1]}/preview" allowfullscreen></iframe>`;
-
+      if (drive) return `<iframe src="https://drive.google.com/file/d/${drive[1]}/preview" allow="autoplay" allowfullscreen></iframe>`;
       return `<video src="${esc(url)}" controls autoplay playsinline></video>`;
     }
 
-    function openVideo(id) {
+    async function openVideo(id) {
+      if (checkBanBeforeAction()) return;
       const v = videos.find(x => x.id === id);
-      if (!v) return;
+      if (!v || (!isAdmin && isBanned(v.channel))) return;
       currentVideoId = id;
       v.views = (v.views || 0) + 1;
-      saveAll();
+      await pushGlobalState();
 
       document.getElementById('feedView').classList.add('hidden');
       document.getElementById('watchView').classList.remove('hidden');
       document.getElementById('playerBox').innerHTML = buildPlayer(v.url);
       document.getElementById('watchTitle').textContent = v.title;
-      document.getElementById('watchChannel').textContent = '📺 ' + v.channel;
+      document.getElementById('watchChannel').innerHTML = `${esc(v.channel)}${v.verified ? '<span class="badge-check">✓</span>' : ''}`;
       document.getElementById('watchViews').textContent = `${v.views} просмотров`;
       document.getElementById('likeCount').textContent = v.likes || 0;
       document.getElementById('watchDesc').textContent = v.desc || 'Без описания';
+      document.getElementById('deleteVideoBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('banAuthorBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('banAuthorBtn').textContent = isBanned(v.channel) ? 'Разбанить канал' : 'Забанить канал';
       renderComments(v);
     }
 
@@ -311,42 +368,79 @@
       history.replaceState(null, '', location.pathname);
       document.getElementById('playerBox').innerHTML = '';
       document.getElementById('watchView').classList.add('hidden');
-      document.getElementById('feedView').classList.remove('hidden');
+      syncUI();
       renderVideos();
     }
 
-    function likeVideo() {
+    async function deleteCurrentVideo() {
+      if (!isAdmin || !currentVideoId || !confirm('Удалить это видео?')) return;
+      videos = videos.filter(x => x.id !== currentVideoId);
+      await pushGlobalState();
+      showHome();
+    }
+
+    async function banCurrentAuthor() {
+      if (!isAdmin || !currentVideoId) return;
+      const v = videos.find(x => x.id === currentVideoId);
+      if (!v) return;
+      await toggleBanChannel(v.channel);
+      document.getElementById('banAuthorBtn').textContent = isBanned(v.channel) ? 'Разбанить канал' : 'Забанить канал';
+    }
+
+    async function toggleBanChannel(channelName) {
+      if (!isAdmin || !channelName) return;
+      const key = channelName.trim().toLowerCase();
+      if (bannedChannels.includes(key)) {
+        bannedChannels = bannedChannels.filter(x => x !== key);
+        showToast(`Разбанен: ${channelName}`);
+      } else {
+        bannedChannels.push(key);
+        showToast(`Забанен: ${channelName}`);
+      }
+      await pushGlobalState();
+      renderVideos();
+      if (currentVideoId) {
+        const cur = videos.find(x => x.id === currentVideoId);
+        if (cur) renderComments(cur);
+      }
+    }
+
+    async function likeVideo() {
       const v = videos.find(x => x.id === currentVideoId);
       if (!v) return;
       v.likes = (v.likes || 0) + 1;
-      saveAll();
+      await pushGlobalState();
       document.getElementById('likeCount').textContent = v.likes;
     }
 
     function renderComments(v) {
       const list = document.getElementById('commentsList');
-      if (!v.comments || !v.comments.length) {
-        list.innerHTML = '<p class="card-sub">Комментариев пока нет. Будь первым!</p>';
+      const visibleComments = (v.comments || []).filter(c => isAdmin || !isBanned(c.author));
+      if (!visibleComments.length) {
+        list.innerHTML = '<p style="color: var(--muted);">Комментариев пока нет.</p>';
         return;
       }
-      list.innerHTML = v.comments.map(c => `
+      list.innerHTML = visibleComments.map(c => `
         <div class="comment-item">
-          <div class="comment-author">${esc(c.author)}</div>
-          <div>${esc(c.text)}</div>
-        </div>
-      `).join('');
+          <div class="comment-top">
+            <span class="comment-author">${esc(c.author)}${c.verified ? '<span class="badge-check">✓</span>' : ''}</span>
+            ${isAdmin ? `<button class="btn btn-danger" onclick="toggleBanChannel('${esc(c.author)}')">${isBanned(c.author) ? 'Разбанить' : 'Бан'}</button>` : ''}
+          </div>
+          <div class="comment-text">${esc(c.text)}</div>
+        </div>`).join('');
     }
 
-    function addComment(e) {
+    async function addComment(e) {
       e.preventDefault();
+      if (checkBanBeforeAction()) return;
       const v = videos.find(x => x.id === currentVideoId);
       if (!v) return;
       const input = document.getElementById('commentInput');
       const text = input.value.trim();
       if (!text) return;
       v.comments = v.comments || [];
-      v.comments.push({ author: myChannel || 'Гость', text });
-      saveAll();
+      v.comments.push({ author: myChannel || 'Гость', verified: Boolean(myChannel && isAdmin), text });
+      await pushGlobalState();
       input.value = '';
       renderComments(v);
     }
@@ -354,39 +448,30 @@
     function shareVideo() {
       const v = videos.find(x => x.id === currentVideoId);
       if (!v) return;
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
-        t: v.title, c: v.channel, u: v.url, th: v.thumb || '', d: v.desc || ''
-      }))));
-      const shareUrl = `${location.origin}${location.pathname}#v=${payload}`;
-      navigator.clipboard?.writeText(shareUrl);
-      const toast = document.getElementById('toast');
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2500);
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ t: v.title, c: v.channel, u: v.url, th: v.thumb || '', d: v.desc || '' }))));
+      navigator.clipboard?.writeText(`${location.origin}${location.pathname}#v=${payload}`);
+      showToast('Ссылка скопирована!');
     }
 
     function checkSharedUrl() {
       if (!location.hash.startsWith('#v=')) return;
       try {
-        const raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
-        const data = JSON.parse(raw);
+        const data = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+        if (!isAdmin && isBanned(data.c)) return;
         let existing = videos.find(x => x.url === data.u && x.title === data.t);
         if (!existing) {
-          existing = {
-            id: 'shared_' + Date.now(),
-            title: data.t,
-            channel: data.c,
-            url: data.u,
-            thumb: data.th,
-            desc: data.d,
-            views: 0,
-            likes: 0,
-            comments: []
-          };
+          existing = { id: 'shared_' + Date.now(), title: data.t, channel: data.c, verified: false, url: data.u, thumb: data.th, desc: data.d, views: 0, likes: 0, comments: [] };
           videos.unshift(existing);
-          saveAll();
         }
         openVideo(existing.id);
       } catch (err) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
     }
 
     function esc(s) {
