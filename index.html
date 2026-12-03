@@ -1,1 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTube — свой видеохостинг</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body { background: #0f0f0f; color: #f1f1f1; }
+    .hidden { display: none !important; }
 
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px; background: #181818; border-bottom: 1px solid #2a2a2a;
+      flex-wrap: wrap;
+    }
+    .logo { font-size: 20px; font-weight: 800; color: #ff3b30; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .search {
+      flex: 1; min-width: 180px; max-width: 460px; padding: 9px 14px; border-radius: 20px;
+      border: 1px solid #333; background: #121212; color: #fff; outline: none;
+    }
+    .search:focus { border-color: #ff3b30; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 9px 15px; border-radius: 18px; border: none;
+      background: #ff3b30; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-outline { background: #272727; color: #f1f1f1; }
+    .btn-outline:hover { background: #333; }
+
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+
+    .card { background: #181818; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.15s; border: 1px solid #222; }
+    .card:hover { transform: translateY(-3px); border-color: #383838; }
+    .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #262626; display: block; }
+    .card-body { padding: 12px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+    .card-sub { font-size: 13px; color: #aaa; }
+
+    .back-btn { margin-bottom: 14px; }
+    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+    .player-box video, .player-box iframe { width: 100%; height: 100%; border: none; }
+    .watch-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .watch-title { font-size: 22px; }
+    .watch-meta { display: flex; align-items: center; gap: 14px; margin: 10px 0; color: #aaa; font-size: 14px; flex-wrap: wrap; }
+    .channel-badge { background: #242424; padding: 6px 12px; border-radius: 20px; color: #fff; font-weight: 600; }
+    .watch-desc { background: #181818; padding: 14px; border-radius: 10px; color: #ddd; white-space: pre-wrap; margin-top: 8px; line-height: 1.45; }
+
+    .comments-section { margin-top: 24px; }
+    .comments-section h3 { margin-bottom: 12px; }
+    .comment-form { display: flex; gap: 8px; margin-bottom: 16px; }
+    .comment-form input {
+      flex: 1; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid #333; background: #121212; color: #fff; outline: none;
+    }
+    .comments-list { display: flex; flex-direction: column; gap: 10px; }
+    .comment-item { background: #181818; padding: 10px 14px; border-radius: 10px; }
+    .comment-author { font-size: 13px; font-weight: bold; color: #ff6961; margin-bottom: 4px; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 450px; background: #1e1e1e; padding: 20px;
+      border-radius: 14px; border: 1px solid #333;
+    }
+    .modal-card h2 { margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #999; margin-top: 4px; line-height: 1.4; }
+    .modal-card label { display: block; font-size: 13px; color: #ccc; margin: 12px 0 4px; }
+    .modal-card input, .modal-card textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #383838; background: #121212; color: #fff; outline: none;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #28a745; color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo" onclick="showHome()">▶ MyTube</div>
+    <input type="text" id="searchInput" class="search" placeholder="Поиск видео или канала..." oninput="renderVideos()" />
+    <div class="actions">
+      <button class="btn" onclick="openUploadModal()">+ Добавить видео</button>
+      <button class="btn btn-outline" id="channelBtn" onclick="openChannelModal()">Создать канал</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="feedView" class="grid"></div>
+
+    <div id="watchView" class="watch hidden">
+      <button class="btn btn-outline back-btn" onclick="showHome()">← Назад на главную</button>
+      <div id="playerBox" class="player-box"></div>
+      <div class="watch-header">
+        <h1 id="watchTitle" class="watch-title"></h1>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="likeVideo()">👍 <span id="likeCount">0</span></button>
+          <button class="btn" onclick="shareVideo()">🔗 Поделиться ссылкой</button>
+        </div>
+      </div>
+      <div class="watch-meta">
+        <span id="watchChannel" class="channel-badge"></span>
+        <span id="watchViews"></span>
+      </div>
+      <div id="watchDesc" class="watch-desc"></div>
+
+      <div class="comments-section">
+        <h3>Комментарии</h3>
+        <form class="comment-form" onsubmit="addComment(event)">
+          <input type="text" id="commentInput" placeholder="Написать комментарий..." required />
+          <button type="submit" class="btn">Отправить</button>
+        </form>
+        <div id="commentsList" class="comments-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Модалка создания канала -->
+  <div id="channelModal" class="modal hidden" onclick="closeOnBackdrop(event, 'channelModal')">
+    <div class="modal-card">
+      <h2>Твой канал</h2>
+      <form onsubmit="saveChannel(event)">
+        <label>Название канала *</label>
+        <input type="text" id="channelNameInput" placeholder="Например: Makar Games" required />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('channelModal')">Отмена</button>
+          <button type="submit" class="btn">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка добавления видео -->
+  <div id="uploadModal" class="modal hidden" onclick="closeOnBackdrop(event, 'uploadModal')">
+    <div class="modal-card">
+      <h2>Добавить видео</h2>
+      <form onsubmit="publishVideo(event)">
+        <label>Название видео *</label>
+        <input type="text" id="videoTitleInput" placeholder="Мой новый ролик" required />
+        <label>Ссылка на видео *</label>
+        <input type="url" id="videoUrlInput" placeholder="https://..." required />
+        <p class="hint">Подходит: ссылка на Google Диск (доступ «Все, у кого есть ссылка»), прямая ссылка на .mp4 (например с catbox.moe) или ссылка с YouTube.</p>
+        <label>Ссылка на превью / картинку (необязательно)</label>
+        <input type="url" id="videoThumbInput" placeholder="https://..." />
+        <label>Описание</label>
+        <textarea id="videoDescInput" rows="3" placeholder="О чём это видео..."></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('uploadModal')">Отмена</button>
+          <button type="submit" class="btn">Опубликовать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Ссылка скопирована!</div>
+
+  <script>
+    // Начальные демо-видео (можешь заменить на свои прямо в коде)
+    const DEFAULT_VIDEOS = [
+      {
+        id: 'demo1',
+        title: 'Добро пожаловать на наш видеохостинг!',
+        channel: 'Админ канала',
+        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        thumb: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg',
+        desc: 'Нажми «Создать канал», затем «+ Добавить видео», чтобы выложить свой ролик!',
+        views: 12,
+        likes: 3,
+        comments: [{ author: 'Зритель', text: 'Крутой сайт!' }]
+      }
+    ];
+
+    let videos = JSON.parse(localStorage.getItem('mytube_videos') || 'null') || DEFAULT_VIDEOS;
+    let myChannel = localStorage.getItem('mytube_channel_name') || '';
+    let currentVideoId = null;
+
+    init();
+
+    function init() {
+      updateChannelBtn();
+      checkSharedUrl();
+      renderVideos();
+    }
+
+    function saveAll() {
+      localStorage.setItem('mytube_videos', JSON.stringify(videos));
+    }
+
+    function updateChannelBtn() {
+      document.getElementById('channelBtn').textContent = myChannel ? `Канал: ${myChannel}` : 'Создать канал';
+    }
+
+    function openChannelModal() {
+      document.getElementById('channelNameInput').value = myChannel;
+      document.getElementById('channelModal').classList.remove('hidden');
+    }
+
+    function openUploadModal() {
+      if (!myChannel) {
+        alert('Сначала придумай название своего канала!');
+        openChannelModal();
+        return;
+      }
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function saveChannel(e) {
+      e.preventDefault();
+      myChannel = document.getElementById('channelNameInput').value.trim();
+      localStorage.setItem('mytube_channel_name', myChannel);
+      updateChannelBtn();
+      closeModal('channelModal');
+    }
+
+    function publishVideo(e) {
+      e.preventDefault();
+      const newVideo = {
+        id: 'v_' + Date.now(),
+        title: document.getElementById('videoTitleInput').value.trim(),
+        channel: myChannel,
+        url: document.getElementById('videoUrlInput').value.trim(),
+        thumb: document.getElementById('videoThumbInput').value.trim(),
+        desc: document.getElementById('videoDescInput').value.trim(),
+        views: 0,
+        likes: 0,
+        comments: []
+      };
+      videos.unshift(newVideo);
+      saveAll();
+      e.target.reset();
+      closeModal('uploadModal');
+      renderVideos();
+      openVideo(newVideo.id);
+    }
+
+    function renderVideos() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = videos.filter(v =>
+        v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q)
+      );
+      const feed = document.getElementById('feedView');
+      if (!list.length) {
+        feed.innerHTML = '<p style="color:#aaa;">Ничего не найдено.</p>';
+        return;
+      }
+      feed.innerHTML = list.map(v => {
+        const thumb = v.thumb || getAutoThumb(v.url) || 'https://placehold.co/640x360/222/fff?text=VIDEO';
+        return `
+          <div class="card" onclick="openVideo('${v.id}')">
+            <img class="thumb" src="${esc(thumb)}" alt="" onerror="this.src='https://placehold.co/640x360/222/fff?text=VIDEO'">
+            <div class="card-body">
+              <div class="card-title">${esc(v.title)}</div>
+              <div class="card-sub">${esc(v.channel)} • ${v.views} просм.</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getAutoThumb(url) {
+      const yt = url.match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
+      return yt ? `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg` : '';
+    }
+
+    function buildPlayer(url) {
+      const yt = url.match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
+      if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" allowfullscreen></iframe>`;
+
+      const drive = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (drive) return `<iframe src="https://drive.google.com/file/d/${drive[1]}/preview" allowfullscreen></iframe>`;
+
+      return `<video src="${esc(url)}" controls autoplay playsinline></video>`;
+    }
+
+    function openVideo(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      currentVideoId = id;
+      v.views = (v.views || 0) + 1;
+      saveAll();
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('watchView').classList.remove('hidden');
+      document.getElementById('playerBox').innerHTML = buildPlayer(v.url);
+      document.getElementById('watchTitle').textContent = v.title;
+      document.getElementById('watchChannel').textContent = '📺 ' + v.channel;
+      document.getElementById('watchViews').textContent = `${v.views} просмотров`;
+      document.getElementById('likeCount').textContent = v.likes || 0;
+      document.getElementById('watchDesc').textContent = v.desc || 'Без описания';
+      renderComments(v);
+    }
+
+    function showHome() {
+      currentVideoId = null;
+      history.replaceState(null, '', location.pathname);
+      document.getElementById('playerBox').innerHTML = '';
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      renderVideos();
+    }
+
+    function likeVideo() {
+      const v = videos.find(x => x.id === currentVideoId);
+      if (!v) return;
+      v.likes = (v.likes || 0) + 1;
+      saveAll();
+      document.getElementById('likeCount').textContent = v.likes;
+    }
+
+    function renderComments(v) {
+      const list = document.getElementById('commentsList');
+      if (!v.comments || !v.comments.length) {
+        list.innerHTML = '<p class="card-sub">Комментариев пока нет. Будь первым!</p>';
+        return;
+      }
+      list.innerHTML = v.comments.map(c => `
+        <div class="comment-item">
+          <div class="comment-author">${esc(c.author)}</div>
+          <div>${esc(c.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const v = videos.find(x => x.id === currentVideoId);
+      if (!v) return;
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text) return;
+      v.comments = v.comments || [];
+      v.comments.push({ author: myChannel || 'Гость', text });
+      saveAll();
+      input.value = '';
+      renderComments(v);
+    }
+
+    function shareVideo() {
+      const v = videos.find(x => x.id === currentVideoId);
+      if (!v) return;
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        t: v.title, c: v.channel, u: v.url, th: v.thumb || '', d: v.desc || ''
+      }))));
+      const shareUrl = `${location.origin}${location.pathname}#v=${payload}`;
+      navigator.clipboard?.writeText(shareUrl);
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    function checkSharedUrl() {
+      if (!location.hash.startsWith('#v=')) return;
+      try {
+        const raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
+        const data = JSON.parse(raw);
+        let existing = videos.find(x => x.url === data.u && x.title === data.t);
+        if (!existing) {
+          existing = {
+            id: 'shared_' + Date.now(),
+            title: data.t,
+            channel: data.c,
+            url: data.u,
+            thumb: data.th,
+            desc: data.d,
+            views: 0,
+            likes: 0,
+            comments: []
+          };
+          videos.unshift(existing);
+          saveAll();
+        }
+        openVideo(existing.id);
+      } catch (err) {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
